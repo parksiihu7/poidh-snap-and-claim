@@ -1166,8 +1166,9 @@
     for (var i = ents.length - 1; i >= 0; i--) {
       var e = ents[i];
       e.scale = lerp(e.scale === undefined ? 0 : e.scale, 1, Math.min(1, dt * 16));
-      if (e.tutorial) { continue; }
-      if (e.state === 'live') {
+      if (e.state === 'live' && e.tutorial) {
+        // tutorial card hangs in place until it is tapped
+      } else if (e.state === 'live') {
         e.x += e.vx * dt;
         e.y += e.vy * dt;
         e.rot += e.rotV * dt;
