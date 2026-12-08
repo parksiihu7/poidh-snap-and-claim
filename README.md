@@ -58,8 +58,9 @@ python3 -m http.server 8080
 # then open http://localhost:8080
 ```
 
-`index.html?auto=1` starts an attract-mode demo that plays itself (used for screenshots and
-for the optional phone-frame preview at `preview/mobile.html`).
+`index.html?auto=1` starts an attract-mode demo that plays itself (add `&ai=0` to start a
+round without the demo pilot). `preview/mobile.html` renders the game in 390×844 and
+360×740 phone frames so the mobile layout can be checked on a desktop.
 
 ## Files
 
