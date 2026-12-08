@@ -448,7 +448,7 @@
   var parts = [];     // particles
   var rings = [];     // expanding rings
   var amb = [];       // ambient menu cards
-  var lastSpawn = 0, spawnAcc = 0, poolCooldown = 6;
+  var lastSpawn = 0, spawnAcc = 0, poolCooldown = 6, lastLane = -1;
   var lastT = 0;
   var pointers = new Map();   // pointerId -> drag record (multi-touch)
   var keys = { aim: false, x: 0, y: 0 };
@@ -499,7 +499,12 @@
   function spawn(type) {
     var cw = cardW();
     var margin = cw * 0.55 + 6;
-    var x = rand(margin, Math.max(margin + 1, W - margin));
+    var laneW = (W - margin * 2) / 3;
+    var lane = (Math.random() * 4) | 0;
+    if (lane === lastLane) lane = (lane + 1 + ((Math.random() * 2) | 0)) % 4;
+    lastLane = lane;
+    var laneX = [margin, margin + laneW, margin + laneW * 2, W - margin][lane];
+    var x = Math.random() < 0.7 ? laneX + rand(-8, 8) * U : rand(margin, Math.max(margin + 1, W - margin));
     var diff = clamp(state.elapsed / DURATION, 0, 1);
     var speed = lerp(CFG.fallStart, CFG.fallEnd, diff) * H;
     if (state.surgeUntil > state.elapsed) speed *= 1.06;
@@ -947,6 +952,13 @@
     if (e.state === 'gone') s *= e.popScale || 1;
     ctx.scale(s, s);
     ctx.globalAlpha = e.alpha;
+    // cards fade in as they enter the viewfinder below the HUD
+    if (state.phase === 'playing') {
+      var top = 88;
+      var fade = clamp((e.y - top) / 46, 0, 1);
+      ctx.globalAlpha = e.alpha * fade;
+      if (fade <= 0.01) { ctx.restore(); return; }
+    }
 
     if (e.type === 'slop') {
       // glitch shake
