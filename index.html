@@ -671,6 +671,7 @@
     pointers.set(ev.pointerId, rec);
     try { cvs.setPointerCapture(ev.pointerId); } catch (err) {}
     var hit = hitTest(p.x, p.y);
+    if (window.POIDH) window.POIDH.lastDown = { x: Math.round(p.x), y: Math.round(p.y), t: Math.round(performance.now()), hit: hit ? hit.type : null };
     if (!hit) return;
     if (hit.type === 'bounty' || hit.type === 'pool') {
       snap(hit);
