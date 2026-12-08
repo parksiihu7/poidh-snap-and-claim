@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>POIDH! Snap &amp; Claim — a poidh mobile arcade game</title>
+<meta name="description" content="Pics or it didn't happen. Snap real bounties, swipe away AI slop, and fill the open pool in this 60-second poidh-themed touch arcade game for your phone. Built for poidh Base bounty #1584.">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="POIDH! Snap &amp; Claim">
+<meta property="og:title" content="POIDH! Snap &amp; Claim">
+<meta property="og:description" content="Snap the real bounties. Swipe away the AI slop. Fill the open pool. A 60-second poidh arcade game you play with one thumb — built for Base bounty #1584.">
+<meta property="og:image" content="https://parksiihu7.github.io/poidh-snap-and-claim/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="POIDH! Snap &amp; Claim — poidh mobile arcade game, Base bounty #1584">
+<meta property="og:url" content="https://parksiihu7.github.io/poidh-snap-and-claim/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="POIDH! Snap &amp; Claim">
+<meta name="twitter:description" content="Snap the real bounties. Swipe away the AI slop. Fill the open pool. A 60-second poidh arcade game for your phone — Base bounty #1584.">
+<meta name="twitter:image" content="https://parksiihu7.github.io/poidh-snap-and-claim/og-image.png">
+
+<meta name="theme-color" content="#D1ECFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D1ECFF'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23D8393A' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23D8393A'/%3E%3C/svg%3E">
+
+<style>
+  :root{
+    --accent:#F15E5F;
+    --accent-deep:#D8393A;
+    --accent-soft:#F89798;
+    --ink:#0C1A24;
+    --ink-2:#25404F;
+    --sky-1:#D1ECFF;
+    --sky-2:#BFE0F5;
+    --paper:#ffffff;
+    --good:#22C55E;
+    --gold:#F7B733;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+    --hud-h: 96px;
+    --foot-h: 74px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--sky-1);}
+  body{
+    font-family:var(--mono);color:var(--ink);
+    -webkit-user-select:none;user-select:none;
+    overscroll-behavior:none;touch-action:none;
+  }
+  #app{position:fixed;inset:0;overflow:hidden}
+  #c{position:absolute;inset:0;display:block;touch-action:none}
+
+  /* ---------------- HUD ---------------- */
+  #hud{
+    position:absolute;left:0;right:0;top:0;z-index:20;
+    padding:calc(8px + var(--safe-t)) 14px 0;
+    pointer-events:none;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
+  .score-wrap{display:flex;align-items:baseline;gap:6px;min-width:96px}
+  #score{
+    font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1;
+    color:var(--ink);text-shadow:0 1px 0 #fff, 0 6px 14px rgba(12,26,36,.16);
+    font-variant-numeric:tabular-nums;
+  }
+  .unit{font-size:10px;letter-spacing:.18em;color:var(--ink-2);opacity:.8;font-weight:700}
+  #comboChip{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.72);border:1px solid rgba(12,26,36,.10);
+    padding:4px 10px;border-radius:999px;backdrop-filter:blur(8px);
+    font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink-2);
+    transition:transform .12s ease, background .2s ease, color .2s ease;
+    box-shadow:0 2px 10px rgba(12,26,36,.06);
+  }
+  #comboChip.hot{background:linear-gradient(180deg,var(--accent),var(--accent-deep));color:#fff;border-color:transparent}
+  #comboChip.pop{transform:scale(1.18)}
+  .right{display:flex;align-items:center;gap:8px}
+  #rep{display:flex;gap:4px}
+  .heart{width:13px;height:13px;border-radius:50%;
+    background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+    box-shadow:0 0 0 2px rgba(255,255,255,.7) inset, 0 2px 6px rgba(216,57,58,.35);
+    transition:transform .18s ease, opacity .18s ease, filter .18s ease;}
+  .heart.gone{background:#9FB6C4;opacity:.45;box-shadow:none;transform:scale(.8)}
+  .icon-btn{
+    pointer-events:auto;width:34px;height:34px;border-radius:11px;border:1px solid rgba(12,26,36,.12);
+    background:rgba(255,255,255,.66);backdrop-filter:blur(8px);
+    display:grid;place-items:center;color:var(--ink-2);font-size:15px;line-height:1;
+    cursor:pointer;transition:transform .1s ease, background .15s ease;
+  }
+  .icon-btn:active{transform:scale(.93)}
+  .timebar{
+    height:6px;border-radius:999px;background:rgba(255,255,255,.55);
+    box-shadow:inset 0 1px 2px rgba(12,26,36,.12);overflow:hidden;position:relative;
+  }
+  #timefill{
+    position:absolute;inset:0 0 0 0;width:100%;
+    background:linear-gradient(90deg,var(--accent-deep),var(--accent) 60%,var(--accent-soft));
+    transform-origin:left center;transition:background .3s ease;
+    border-radius:999px;
+  }
+  #timefill.low{background:linear-gradient(90deg,#D8393A,#FF8A3D);animation:pulse 0.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+  /* ---------------- FOOTER ---------------- */
+  #foot{
+    position:absolute;left:0;right:0;bottom:0;z-index:20;
+    padding:10px 14px calc(12px + var(--safe-b));
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);
+    pointer-events:none;
+  }
+  #pool{opacity:.75;font-weight:700;font-variant-numeric:tabular-nums}
+  #foot a{
+    pointer-events:auto;color:var(--accent-deep);text-decoration:none;font-weight:700;
+    border-bottom:1px solid rgba(216,57,58,.35);padding-bottom:1px;letter-spacing:.1em;
+  }
+  #foot a:active{opacity:.6}
+
+  /* ---------------- OVERLAYS ---------------- */
+  .screen{
+    position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    padding:calc(18px + var(--safe-t)) 16px calc(18px + var(--safe-b));
+    background:radial-gradient(120% 80% at 50% 0%, rgba(209,236,255,.35), rgba(10,20,28,.55) 70%);
+    backdrop-filter:blur(3px);
+    opacity:1;transition:opacity .22s ease;
+  }
+  .screen.hidden{display:none}
+  .card{
+    width:min(440px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;
+    background:rgba(255,255,255,.93);border:1px solid rgba(12,26,36,.10);
+    border-radius:26px;padding:24px 22px;text-align:center;
+    box-shadow:0 30px 70px -20px rgba(9,25,36,.45), 0 2px 0 #fff inset;
+    -webkit-overflow-scrolling:touch;
+  }
+  .wordmark{
+    font-size:clamp(40px,13vw,62px);line-height:.92;font-weight:800;letter-spacing:-.045em;
+    background:linear-gradient(180deg,#FF8E8C 0%,var(--accent) 45%,var(--accent-deep) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(216,57,58,.16));
+    margin:0;
+  }
+  .wordmark .bang{font-size:.55em;vertical-align:super;letter-spacing:0}
+  .tagline{margin:6px 0 0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-deep);font-weight:700}
+  .subtitle{margin:14px auto 0;max-width:320px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
+  .how{
+    margin:18px 0 4px;display:grid;gap:8px;text-align:left;
+  }
+  .how div{
+    display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--ink-2);line-height:1.4;
+    background:rgba(209,236,255,.42);border:1px solid rgba(12,26,36,.06);border-radius:13px;padding:8px 11px;
+  }
+  .how b{color:var(--ink);font-weight:700}
+  .swatch{width:22px;height:22px;border-radius:7px;flex:0 0 22px;display:grid;place-items:center;font-size:11px}
+  .sw-bounty{background:#fff;border:2px solid var(--good);color:var(--good)}
+  .sw-slop{background:#141A24;border:2px solid var(--accent);color:var(--accent)}
+  .sw-pool{background:linear-gradient(160deg,#FFE29A,var(--gold));border:2px solid #C98A12;color:#5B3A00}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;border:0;border-radius:16px;padding:16px 18px;margin-top:18px;
+    font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:.10em;text-transform:uppercase;
+    background:linear-gradient(180deg,#FF7C79,var(--accent) 42%,var(--accent-deep));
+    color:#fff;cursor:pointer;
+    box-shadow:0 5px 0 #A82A2B, 0 16px 24px -12px rgba(216,57,58,.85);
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #A82A2B, 0 8px 14px -10px rgba(216,57,58,.9)}
+  .btn.ghost{
+    background:rgba(255,255,255,.9);color:var(--ink-2);border:1px solid rgba(12,26,36,.14);
+    box-shadow:0 3px 0 rgba(12,26,36,.10);font-size:12.5px;padding:13px 14px;margin-top:10px;letter-spacing:.08em;
+  }
+  .btn.ghost:active{box-shadow:0 0 0 rgba(0,0,0,0);transform:translateY(3px)}
+  .best{margin-top:14px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);opacity:.75}
+  .best b{color:var(--accent-deep);font-size:12px}
+
+  /* game over specifics */
+  .over-title{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent-deep);font-weight:700;margin:2px 0 0}
+  .final{
+    font-size:clamp(52px,17vw,74px);font-weight:800;letter-spacing:-.05em;line-height:.95;margin:6px 0 0;
+    font-variant-numeric:tabular-nums;color:var(--ink);
+  }
+  .final small{font-size:.28em;letter-spacing:.16em;color:var(--ink-2);font-weight:700;display:block;margin-top:6px}
+  .newbest{
+    display:none;margin:10px auto 0;width:max-content;padding:5px 12px;border-radius:999px;
+    background:linear-gradient(180deg,#FFE29A,var(--gold));color:#4A2F00;
+    font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    box-shadow:0 6px 16px -8px rgba(201,138,18,.9);
+  }
+  .newbest.show{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .stats{display:flex;justify-content:center;gap:10px;margin:18px 0 0}
+  .stat{flex:1;background:rgba(209,236,255,.45);border:1px solid rgba(12,26,36,.06);border-radius:14px;padding:10px 6px}
+  .stat b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat span{display:block;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin-top:3px}
+  .over-note{margin:16px 0 0;font-size:11px;line-height:1.6;color:var(--ink-2);opacity:.9}
+  .over-note a{color:var(--accent-deep);font-weight:700}
+
+  /* toast / banner */
+  #banner{
+    position:absolute;left:0;right:0;top:34%;z-index:22;text-align:center;pointer-events:none;
+    font-size:clamp(20px,7vw,30px);font-weight:800;letter-spacing:.04em;color:#fff;
+    text-shadow:0 3px 0 rgba(216,57,58,.55), 0 12px 30px rgba(216,57,58,.45);
+    opacity:0;transform:scale(.8);
+  }
+  #banner.show{animation:bannerIn 1.15s ease forwards}
+  @keyframes bannerIn{
+    0%{opacity:0;transform:scale(.7) rotate(-3deg)}
+    18%{opacity:1;transform:scale(1.06) rotate(-1deg)}
+    72%{opacity:1;transform:scale(1) rotate(0)}
+    100%{opacity:0;transform:scale(1.04) translateY(-16px)}
+  }
+  #err{
+    position:fixed;left:8px;right:8px;bottom:8px;z-index:99;display:none;
+    background:#3b0d0d;color:#ffd9d9;font-size:11px;padding:8px 10px;border-radius:8px;
+    white-space:pre-wrap;max-height:40vh;overflow:auto;
+  }
+  @media (max-height:680px){
+    .card{padding:18px;border-radius:20px}
+    .how{gap:6px;margin:12px 0 0}
+    .how div{font-size:10.5px;padding:6px 9px}
+    .subtitle{font-size:11.5px;margin-top:10px}
+    .btn{padding:14px;margin-top:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c" aria-label="POIDH! Snap and Claim playfield"></canvas>
+
+  <header id="hud">
+    <div class="hud-row">
+      <div class="score-wrap">
+        <span id="score">0</span><span class="unit">PTS</span>
+      </div>
+      <div id="comboChip"><span id="mult">x1</span><span style="opacity:.55">COMBO</span></div>
+      <div class="right">
+        <div id="rep" aria-label="reputation"></div>
+        <button class="icon-btn" id="soundBtn" aria-label="toggle sound" title="Sound">♪</button>
+        <button class="icon-btn" id="pauseBtn" aria-label="pause" title="Pause">❚❚</button>
+      </div>
+    </div>
+    <div class="timebar"><div id="timefill"></div></div>
+  </header>
+
+  <div id="banner"></div>
+
+  <footer id="foot">
+    <span id="pool">OPEN POOL 0.0040 ETH</span>
+    <a href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener noreferrer">poidh bnty #1584 ↗</a>
+  </footer>
+
+  <!-- start -->
+  <section class="screen" id="menu">
+    <div class="card">
+      <h1 class="wordmark">POIDH<span class="bang">!</span></h1>
+      <p class="tagline">pics or it didn't happen</p>
+      <p class="subtitle">One thumb. Sixty seconds. Snap the real bounties, flick away the AI slop, and fill the open pool before your reputation runs out.</p>
+      <div class="how">
+        <div><span class="swatch sw-bounty">✓</span><span><b>TAP</b> a white proof card to snap it — points scale with your combo.</span></div>
+        <div><span class="swatch sw-slop">✕</span><span><b>SWIPE</b> a dark slop card to throw it out. Let one slip past and you lose a vote.</span></div>
+        <div><span class="swatch sw-pool">★</span><span><b>TAP</b> the golden pool card for +5 seconds and a fat multiplier.</span></div>
+      </div>
+      <button class="btn" id="playBtn">▶ Start shooting</button>
+      <div class="best">BEST <b id="bestMenu">0</b></div>
+    </div>
+  </section>
+
+  <!-- pause -->
+  <section class="screen hidden" id="paused">
+    <div class="card">
+      <p class="over-title">Paused</p>
+      <p class="subtitle">The bounty waits. Your thumb can rest.</p>
+      <button class="btn" id="resumeBtn">▶ Resume</button>
+      <button class="btn ghost" id="quitBtn">Quit to menu</button>
+    </div>
+  </section>
+
+  <!-- game over -->
+  <section class="screen hidden" id="over">
+    <div class="card">
+      <p class="over-title" id="overTitle">Claim closed</p>
+      <p class="final"><span id="finalScore">0</span><small>POINTS</small></p>
+      <div class="newbest" id="newBest">★ new personal best ★</div>
+      <div class="stats">
+        <div class="stat"><b id="stBounty">0</b><span>snapped</span></div>
+        <div class="stat"><b id="stSlop">0</b><span>slop flung</span></div>
+        <div class="stat"><b id="stCombo">x1</b><span>best combo</span></div>
+      </div>
+      <p class="over-note" id="overNote">Claim submitted to the pool at <b id="overPool">0.0040 ETH</b>.</p>
+      <button class="btn" id="againBtn">↻ Shoot another roll</button>
+      <button class="btn ghost" id="shareBtn">↗ Share score</button>
+      <div class="best" style="margin-top:12px">BEST <b id="bestOver">0</b> · <a href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener noreferrer" style="color:var(--accent-deep)">bounty #1584</a></div>
+    </div>
+  </section>
+</div>
+<div id="err"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ util */
+  var $ = function (s) { return document.querySelector(s); };
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var pick = function (arr) { return arr[(Math.random() * arr.length) | 0]; };
+
+  window.addEventListener('error', function (e) {
+    var el = $('#err');
+    el.style.display = 'block';
+    el.textContent += (e.message || 'error') + ' @' + (e.lineno || 0) + '\n';
+  });
+
+  var params = new URLSearchParams(location.search);
+  var AUTO = params.get('auto') === '1';
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ----------------------------------------------------------------- audio */
+  var Sound = (function () {
+    var ctx = null, master = null, on = localStorage.getItem('poidh1584.sound') !== '0';
+    function ensure() {
+      if (ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.32;
+      master.connect(ctx.destination);
+      return ctx;
+    }
+    function noise(dur) {
+      var c = ensure(); if (!c) return null;
+      var len = Math.max(1, (c.sampleRate * dur) | 0);
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = c.createBufferSource(); src.buffer = buf; return src;
+    }
+    function blip(freq, dur, type, gain, slideTo) {
+      var c = ensure(); if (!c) return;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, c.currentTime);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), c.currentTime + dur);
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(gain || 0.4, c.currentTime + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+      o.connect(g); g.connect(master); o.start(); o.stop(c.currentTime + dur + 0.02);
+    }
+    return {
+      get on() { return on; },
+      toggle: function () { on = !on; localStorage.setItem('poidh1584.sound', on ? '1' : '0'); if (on) { ensure(); blip(880, 0.08, 'sine', 0.3); } return on; },
+      unlock: function () { var c = ensure(); if (c && c.state === 'suspended') c.resume(); },
+      shutter: function () {
+        if (!on || !ensure()) return;
+        var n = noise(0.09), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 1.1;
+        g.gain.setValueAtTime(0.5, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
+        n.connect(bp); bp.connect(g); g.connect(master); n.start();
+        blip(1500, 0.05, 'square', 0.14, 500);
+      },
+      claim: function (combo) {
+        if (!on) return;
+        var base = 523.25 * Math.pow(1.0595, Math.min(12, (combo || 1) * 2));
+        blip(base, 0.13, 'triangle', 0.3);
+        setTimeout(function () { blip(base * 1.5, 0.16, 'triangle', 0.24); }, 55);
+      },
+      fling: function () {
+        if (!on || !ensure()) return;
+        var n = noise(0.2), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = 'bandpass'; bp.Q.value = 2.4;
+        bp.frequency.setValueAtTime(600, ctx.currentTime);
+        bp.frequency.exponentialRampToValueAtTime(3200, ctx.currentTime + 0.18);
+        g.gain.setValueAtTime(0.34, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+        n.connect(bp); bp.connect(g); g.connect(master); n.start();
+      },
+      wrong: function () {
+        if (!on) return;
+        blip(220, 0.22, 'sawtooth', 0.26, 90);
+        blip(110, 0.26, 'square', 0.14, 60);
+      },
+      pool: function () {
+        if (!on) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          setTimeout(function () { blip(f, 0.18, 'triangle', 0.28); }, i * 62);
+        });
+      },
+      over: function () {
+        if (!on) return;
+        [440, 370, 294, 220].forEach(function (f, i) {
+          setTimeout(function () { blip(f, 0.3, 'triangle', 0.25, f * 0.94); }, i * 130);
+        });
+      },
+      tick: function () { if (on) blip(1400, 0.05, 'sine', 0.12); }
+    };
+  })();
+
+  /* ------------------------------------------------------------------ canvas */
+  var cvs = $('#c'), ctx = cvs.getContext('2d');
+  var W = 0, H = 0, DPR = 1, U = 1;
+
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(240, window.innerWidth);
+    H = Math.max(320, window.innerHeight);
+    cvs.width = Math.round(W * DPR);
+    cvs.height = Math.round(H * DPR);
+    cvs.style.width = W + 'px';
+    cvs.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    U = clamp(Math.min(W / 390, H / 780), 0.66, 1.5);
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
+
+  /* ------------------------------------------------------------------ state */
+  var DURATION = 60;
+  var CFG = {
+    cardW: 76, cardH: 100,
+    lanes: 4,
+    spawnStart: 0.86, spawnEnd: 0.40,
+    fallStart: 0.104, fallEnd: 0.205,
+    maxLive: 7,
+    values: [10, 10, 15, 20, 25, 40, 60]
+  };
+
+  var state = {
+    phase: 'menu',           // menu | playing | paused | over
+    score: 0, streak: 0, bestCombo: 1, rep: 3,
+    time: DURATION, elapsed: 0,
+    snapped: 0, flings: 0, slopsMissed: 0,
+    surgeUntil: 0, nextSurge: 22,
+    shake: 0, flash: 0,
+    lastTickAt: 99
+  };
+  var ents = [];
+  var pops = [];      // floating text
+  var parts = [];     // particles
+  var rings = [];     // expanding rings
+  var amb = [];       // ambient menu cards
+  var lastSpawn = 0, spawnAcc = 0, poolCooldown = 6;
+  var lastT = 0;
+  var pointer = { drag: null, x0: 0, y0: 0, x: 0, y: 0, t0: 0, moved: 0, vx: 0, vy: 0, fl: null };
+  var keys = { aim: false, x: 0, y: 0 };
+
+  var best = parseInt(localStorage.getItem('poidh1584.best') || '0', 10) || 0;
+
+  function poolEth() { return 0.004 + state.score * 0.0111 / 1000; }
+
+  /* ------------------------------------------------------------------ HUD */
+  var elScore = $('#score'), elMult = $('#mult'), elChip = $('#comboChip'),
+      elTime = $('#timefill'), elRep = $('#rep'), elPool = $('#pool'),
+      elBanner = $('#banner');
+
+  function hudRep() {
+    var out = '';
+    for (var i = 0; i < 3; i++) out += '<span class="heart' + (i < state.rep ? '' : ' gone') + '"></span>';
+    elRep.innerHTML = out;
+  }
+  function hudScore() {
+    elScore.textContent = String(Math.max(0, Math.round(state.score)));
+    var mult = comboMult();
+    elMult.textContent = 'x' + mult;
+    elChip.classList.toggle('hot', mult > 1);
+    elPool.textContent = 'OPEN POOL ' + poolEth().toFixed(4) + ' ETH';
+  }
+  function comboMult() { return 1 + Math.min(7, Math.floor(state.streak / 4)); }
+  function showBanner(txt) {
+    elBanner.textContent = txt;
+    elBanner.classList.remove('show');
+    void elBanner.offsetWidth;
+    elBanner.classList.add('show');
+  }
+  function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  /* ------------------------------------------------------------------ entities */
+  var SCENES = [
+    ['#8FD3F4', '#C7F0D8', '#2E7D5B'],
+    ['#FFD3A5', '#FD9A6B', '#7A3B2E'],
+    ['#C3B7FF', '#8E7CFF', '#3A2C7A'],
+    ['#B8F2E6', '#7ED9C3', '#1F5E52'],
+    ['#FFC9DE', '#FF8FB1', '#7C2A47'],
+    ['#D8F3A8', '#A8D96B', '#3E5E1B']
+  ];
+
+  function cardW() { return CFG.cardW * U; }
+  function cardH() { return CFG.cardH * U; }
+
+  function spawn(type) {
+    var cw = cardW();
+    var margin = cw * 0.55 + 6;
+    var x = rand(margin, Math.max(margin + 1, W - margin));
+    var diff = clamp(state.elapsed / DURATION, 0, 1);
+    var speed = lerp(CFG.fallStart, CFG.fallEnd, diff) * H;
+    if (state.surgeUntil > state.elapsed) speed *= 1.06;
+    var e = {
+      type: type,
+      x: x, y: -cw * 0.7,
+      vx: rand(-14, 14) * U,
+      vy: speed * rand(0.94, 1.08),
+      rot: rand(-0.09, 0.09),
+      rotV: rand(-0.22, 0.22),
+      scene: SCENES[(Math.random() * SCENES.length) | 0],
+      value: type === 'bounty' ? pick(CFG.values) : (type === 'pool' ? 150 : 6),
+      born: state.elapsed,
+      state: 'live',
+      scale: 0,
+      jitter: rand(0, 100),
+      grabbed: false,
+      alpha: 1
+    };
+    ents.push(e);
+    return e;
+  }
+
+  function maybeSpawn(dt) {
+    if (state.phase !== 'playing') return;
+    var diff = clamp(state.elapsed / DURATION, 0, 1);
+    var interval = lerp(CFG.spawnStart, CFG.spawnEnd, diff);
+    if (state.surgeUntil > state.elapsed) interval *= 0.52;
+    spawnAcc += dt;
+    if (spawnAcc < interval) return;
+    spawnAcc = 0;
+    var live = 0;
+    for (var i = 0; i < ents.length; i++) if (ents[i].state === 'live') live++;
+    if (live >= CFG.maxLive) return;
+
+    var surge = state.surgeUntil > state.elapsed;
+    var r = Math.random();
+    var type;
+    if (state.elapsed < 2.6) {
+      type = 'bounty';
+    } else if (r < 0.055 && state.elapsed > poolCooldown) {
+      type = 'pool';
+      poolCooldown = state.elapsed + rand(9, 15);
+    } else if (surge) {
+      type = r < 0.32 ? 'bounty' : 'slop';
+    } else {
+      type = r < 0.55 ? 'bounty' : 'slop';
+    }
+    spawn(type);
+  }
+
+  /* ------------------------------------------------------------------ actions */
+  function addPop(x, y, text, color, size) {
+    pops.push({ x: x, y: y, text: text, color: color || '#0C1A24', t: 0, life: 0.95, size: size || 18 });
+  }
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = rand(0, Math.PI * 2), sp = rand(60, 320) * U;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, t: 0, life: rand(0.35, 0.8), color: color, r: rand(1.6, 4.2) * U });
+    }
+    rings.push({ x: x, y: y, t: 0, life: 0.34, color: color, r: cardW() * 0.2 });
+  }
+
+  function snap(e) {
+    if (e.state !== 'live') return;
+    var mult = comboMult();
+    var pts = Math.round(e.value * mult);
+    e.state = 'gone';
+    state.score += pts;
+    state.streak += 1;
+    state.bestCombo = Math.max(state.bestCombo, comboMult());
+    state.snapped++;
+    state.flash = 1;
+    burst(e.x, e.y, '#ffffff', e.type === 'pool' ? 26 : 14);
+    if (e.type === 'pool') burst(e.x, e.y, '#F7B733', 22);
+    addPop(e.x, e.y - cardH() * 0.4, '+' + pts, e.type === 'pool' ? '#B57C00' : '#0C1A24', e.type === 'pool' ? 26 : 20);
+    if (e.type === 'pool') {
+      state.time = Math.min(DURATION + 20, state.time + 5);
+      showBanner('OPEN POOL +5s');
+      Sound.pool();
+      buzz([12, 26, 12]);
+    } else {
+      Sound.shutter();
+      setTimeout(function () { Sound.claim(mult); }, 30);
+      buzz(9);
+    }
+    if (comboMult() > 1 && state.streak % 4 === 0) {
+      showBanner('COMBO x' + comboMult());
+      elChip.classList.add('pop');
+      setTimeout(function () { elChip.classList.remove('pop'); }, 140);
+    }
+    hudScore();
+  }
+
+  function flingSlop(e, vx, vy) {
+    if (e.state !== 'live') return;
+    var mult = comboMult();
+    e.state = 'flung';
+    e.vx = vx; e.vy = vy;
+    e.rotV = vx * 0.004;
+    var pts = 6 * mult;
+    state.score += pts;
+    state.streak += 1;
+    state.flings++;
+    state.bestCombo = Math.max(state.bestCombo, comboMult());
+    addPop(e.x, e.y, '+' + pts, '#D8393A', 16);
+    Sound.fling();
+    buzz(7);
+    hudScore();
+  }
+
+  function wrongTapSlop(e) {
+    state.score = Math.max(0, state.score - 25);
+    state.streak = 0;
+    addPop(e.x, e.y - cardH() * 0.35, 'AI SLOP', '#D8393A', 18);
+    state.shake = 8;
+    Sound.wrong();
+    buzz([18, 40, 18]);
+    hudScore();
+  }
+
+  function slopEscaped(e) {
+    state.rep -= 1;
+    state.streak = 0;
+    state.slopsMissed++;
+    state.shake = 12;
+    showBanner('SLOP ACCEPTED');
+    Sound.wrong();
+    buzz([24, 50, 24]);
+    hudRep();
+    hudScore();
+    if (state.rep <= 0) gameOver('Voters rejected you');
+  }
+
+  function missBounty(e) {
+    state.streak = 0;
+    addPop(clamp(e.x, 40, W - 40), H - 90, 'MISSED', '#25404F', 13);
+    hudScore();
+  }
+
+  /* ------------------------------------------------------------------ input */
+  function ptFromEvent(ev) {
+    var r = cvs.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+  function hitTest(x, y) {
+    var pad = 8 * U, hw = cardW() / 2 + pad, hh = cardH() / 2 + pad;
+    for (var i = ents.length - 1; i >= 0; i--) {
+      var e = ents[i];
+      if (e.state !== 'live') continue;
+      if (Math.abs(x - e.x) < hw && Math.abs(y - e.y) < hh) return e;
+    }
+    return null;
+  }
+
+  cvs.addEventListener('pointerdown', function (ev) {
+    if (state.phase !== 'playing') return;
+    ev.preventDefault();
+    Sound.unlock();
+    var p = ptFromEvent(ev);
+    pointer = { id: ev.pointerId, x0: p.x, y0: p.y, x: p.x, y: p.y, t0: performance.now(), vx: 0, vy: 0, moved: 0, fl: null, drag: null };
+    try { cvs.setPointerCapture(ev.pointerId); } catch (err) {}
+    var hit = hitTest(p.x, p.y);
+    if (!hit) return;
+    if (hit.type === 'bounty' || hit.type === 'pool') {
+      snap(hit);
+    } else {
+      pointer.drag = hit;
+      hit.grabbed = true;
+      hit.vx = 0; hit.vy = 0;
+    }
+  }, { passive: false });
+
+  cvs.addEventListener('pointermove', function (ev) {
+    if (state.phase !== 'playing') return;
+    var p = ptFromEvent(ev);
+    if (!pointer || pointer.id !== ev.pointerId) return;
+    var dx = p.x - pointer.x, dy = p.y - pointer.y;
+    if (pointer.drag && pointer.drag.state === 'live') {
+      var e = pointer.drag;
+      e.x = clamp(pointer.x0 !== undefined ? p.x : e.x, -40, W + 40);
+      e.y = p.y;
+      pointer.moved += Math.hypot(dx, dy);
+      if (pointer.moved > 26 * U) {
+        var sp = Math.hypot(dx, dy) / Math.max(0.008, (performance.now() - pointer.t0) / 1000);
+        var k = Math.max(1, Math.min(4, sp / 700));
+        var ux = dx / (Math.hypot(dx, dy) || 1), uy = dy / (Math.hypot(dx, dy) || 1);
+        flingSlop(e, ux * 900 * U * k, uy * 900 * U * k - 120 * U);
+        pointer.drag = null;
+      }
+    } else {
+      pointer.moved += Math.hypot(dx, dy);
+    }
+    pointer.vx = dx; pointer.vy = dy;
+    pointer.x = p.x; pointer.y = p.y;
+  }, { passive: false });
+
+  function endPointer(ev) {
+    if (!pointer || pointer.id !== ev.pointerId) return;
+    var e = pointer.drag;
+    if (e && e.state === 'live' && pointer.moved <= 26 * U) {
+      wrongTapSlop(e);
+      e.grabbed = false;
+      e.vy = Math.max(e.vy, 60 * U);
+    }
+    pointer.drag = null;
+    pointer.id = null;
+  }
+  cvs.addEventListener('pointerup', endPointer);
+  cvs.addEventListener('pointercancel', function (ev) {
+    if (pointer && pointer.drag) { pointer.drag.grabbed = false; }
+    pointer.drag = null; pointer.id = null;
+  });
+
+  /* keyboard: crosshair aiming for desktop */
+  window.addEventListener('keydown', function (ev) {
+    var k = ev.key;
+    if (k === ' ' || k === 'Enter') {
+      ev.preventDefault();
+      if (state.phase === 'menu' || state.phase === 'over') { startGame(); return; }
+      if (state.phase === 'paused') { resumeGame(); return; }
+      var hx = keys.aim ? keys.x : W / 2, hy = keys.aim ? keys.y : H * 0.6;
+      var hit = hitTest(hx, hy);
+      if (hit) { if (hit.type === 'slop') flingSlop(hit, rand(-1, 1) * 900, -420); else snap(hit); }
+      return;
+    }
+    if (k === 'Escape' || k === 'p' || k === 'P') {
+      if (state.phase === 'playing') pauseGame();
+      else if (state.phase === 'paused') resumeGame();
+      return;
+    }
+    if (k === 'x' || k === 'X') {
+      var h2 = hitTest(keys.x, keys.y);
+      if (h2 && h2.type === 'slop') flingSlop(h2, rand(-1, 1) * 900, -420);
+      return;
+    }
+    var step = 34 * U, moved = false;
+    if (k === 'ArrowLeft' || k === 'a') { keys.x -= step; moved = true; }
+    if (k === 'ArrowRight' || k === 'd') { keys.x += step; moved = true; }
+    if (k === 'ArrowUp' || k === 'w') { keys.y -= step; moved = true; }
+    if (k === 'ArrowDown' || k === 's') { keys.y += step; moved = true; }
+    if (moved) {
+      ev.preventDefault();
+      if (!keys.aim) { keys.aim = true; keys.x = W / 2; keys.y = H * 0.62; }
+      keys.x = clamp(keys.x, 0, W); keys.y = clamp(keys.y, 0, H);
+    }
+  });
+
+  /* ------------------------------------------------------------------ loop control */
+  var menu = $('#menu'), over = $('#over'), paused = $('#paused');
+
+  function startGame() {
+    Sound.unlock();
+    state.phase = 'playing';
+    state.score = 0; state.streak = 0; state.bestCombo = 1; state.rep = 3;
+    state.time = DURATION; state.elapsed = 0;
+    state.snapped = 0; state.flings = 0; state.slopsMissed = 0;
+    state.surgeUntil = 0; state.nextSurge = 20; state.lastTickAt = 99;
+    state.shake = 0; state.flash = 0;
+    ents.length = 0; pops.length = 0; parts.length = 0; rings.length = 0;
+    spawnAcc = 0; poolCooldown = 5;
+    menu.classList.add('hidden');
+    over.classList.add('hidden');
+    paused.classList.add('hidden');
+    hudRep(); hudScore();
+    showBanner('SNAP THE BOUNTY');
+    lastT = performance.now();
+  }
+  function pauseGame() {
+    if (state.phase !== 'playing') return;
+    state.phase = 'paused';
+    paused.classList.remove('hidden');
+  }
+  function resumeGame() {
+    if (state.phase !== 'paused') return;
+    state.phase = 'playing';
+    paused.classList.add('hidden');
+    lastT = performance.now();
+  }
+  function gameOver(reason) {
+    if (state.phase === 'over') return;
+    state.phase = 'over';
+    Sound.over();
+    var isBest = state.score > best;
+    if (isBest) { best = Math.round(state.score); localStorage.setItem('poidh1584.best', String(best)); }
+    $('#overTitle').textContent = reason || 'Roll developed';
+    $('#finalScore').textContent = String(Math.max(0, Math.round(state.score)));
+    $('#stBounty').textContent = String(state.snapped);
+    $('#stSlop').textContent = String(state.flings);
+    $('#stCombo').textContent = 'x' + state.bestCombo;
+    $('#bestOver').textContent = String(best);
+    $('#bestMenu').textContent = String(best);
+    $('#overPool').textContent = poolEth().toFixed(4) + ' ETH';
+    $('#newBest').classList.toggle('show', isBest && state.score > 0);
+    over.classList.remove('hidden');
+  }
+  function quitToMenu() {
+    state.phase = 'menu';
+    paused.classList.add('hidden'); over.classList.add('hidden');
+    menu.classList.remove('hidden');
+    ents.length = 0; pops.length = 0; parts.length = 0; rings.length = 0;
+    $('#bestMenu').textContent = String(best);
+  }
+
+  $('#playBtn').addEventListener('click', startGame);
+  $('#againBtn').addEventListener('click', startGame);
+  $('#resumeBtn').addEventListener('click', resumeGame);
+  $('#quitBtn').addEventListener('click', quitToMenu);
+  $('#pauseBtn').addEventListener('click', function () {
+    if (state.phase === 'playing') pauseGame(); else if (state.phase === 'paused') resumeGame();
+  });
+  $('#soundBtn').addEventListener('click', function () {
+    var on = Sound.toggle();
+    this.textContent = on ? '♪' : '♪̸';
+    this.style.opacity = on ? '1' : '.45';
+  });
+  $('#shareBtn').addEventListener('click', function () {
+    var text = 'I scored ' + Math.round(state.score) + ' in POIDH! Snap & Claim — a poidh arcade game 🕹️';
+    var url = location.href.split('?')[0];
+    if (navigator.share) { navigator.share({ title: 'POIDH! Snap & Claim', text: text, url: url }).catch(function () {}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(text + ' ' + url); this.textContent = '✓ Copied'; }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state.phase === 'playing') pauseGame();
+  });
+
+  /* ------------------------------------------------------------------ drawing */
+  function rr(x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  var cloudT = 0;
+  function drawBackground(t) {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#EAF7FF');
+    g.addColorStop(0.42, '#D1ECFF');
+    g.addColorStop(1, '#B7DDF3');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // sun blob
+    var sx = W * 0.82, sy = H * 0.13;
+    var sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.min(W, H) * 0.42);
+    sg.addColorStop(0, 'rgba(255,255,255,.85)');
+    sg.addColorStop(0.4, 'rgba(255,255,255,.28)');
+    sg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, W, H);
+
+    // drifting soft blobs
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    for (var i = 0; i < 4; i++) {
+      var px = ((t * (6 + i * 4) + i * 420) % (W + 320)) - 160;
+      var py = H * (0.18 + i * 0.21);
+      var r = 90 * U + i * 18 * U;
+      var cg = ctx.createRadialGradient(px, py, 0, px, py, r);
+      cg.addColorStop(0, 'rgba(255,255,255,.55)');
+      cg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // faint grid
+    ctx.save();
+    ctx.strokeStyle = 'rgba(12,26,36,.045)';
+    ctx.lineWidth = 1;
+    var step = 42 * U;
+    ctx.beginPath();
+    for (var x = (W % step) / 2; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (var y = (H % step) / 2; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    ctx.restore();
+
+    // bottom vignette so footer/HUD read
+    var bg = ctx.createLinearGradient(0, H * 0.72, 0, H);
+    bg.addColorStop(0, 'rgba(120,170,200,0)');
+    bg.addColorStop(1, 'rgba(80,140,175,.22)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, H * 0.72, W, H * 0.28);
+  }
+
+  function drawViewfinder(t) {
+    // corner brackets
+    var m = 14 * U, L = 26 * U, top = 96, bot = H - 70;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.lineWidth = 3 * U;
+    ctx.lineCap = 'round';
+    var pts = [
+      [m, top, 1, 1], [W - m, top, -1, 1],
+      [m, bot, 1, -1], [W - m, bot, -1, -1]
+    ];
+    pts.forEach(function (p) {
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1] + p[3] * L);
+      ctx.lineTo(p[0], p[1]);
+      ctx.lineTo(p[0] + p[2] * L, p[1]);
+      ctx.stroke();
+    });
+    // rule of thirds
+    ctx.strokeStyle = 'rgba(255,255,255,.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W / 3, top); ctx.lineTo(W / 3, bot);
+    ctx.moveTo(W * 2 / 3, top); ctx.lineTo(W * 2 / 3, bot);
+    ctx.moveTo(m, top + (bot - top) / 3); ctx.lineTo(W - m, top + (bot - top) / 3);
+    ctx.moveTo(m, top + (bot - top) * 2 / 3); ctx.lineTo(W - m, top + (bot - top) * 2 / 3);
+    ctx.stroke();
+    ctx.restore();
+
+    // REC dot
+    if (state.phase === 'playing') {
+      ctx.save();
+      var a = 0.55 + 0.45 * Math.sin(t * 3.2);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#D8393A';
+      ctx.beginPath(); ctx.arc(W - 26 * U, 26, 4 * U, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a * 0.85;
+      ctx.fillStyle = '#0C1A24';
+      ctx.font = '700 ' + (9 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('REC', W - 36 * U, 29);
+      ctx.restore();
+    }
+  }
+
+  function drawCard(e, t) {
+    var w = cardW(), h = cardH();
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.rot);
+    var s = e.scale === undefined ? 1 : e.scale;
+    if (e.state === 'gone') s *= e.popScale || 1;
+    ctx.scale(s, s);
+    ctx.globalAlpha = e.alpha;
+
+    if (e.type === 'slop') {
+      // glitch shake
+      var jx = (Math.sin(t * 37 + e.jitter) + Math.sin(t * 23 + e.jitter * 2)) * 1.1;
+      ctx.translate(jx, 0);
+      ctx.shadowColor = 'rgba(216,57,58,.42)';
+      ctx.shadowBlur = 16 * U;
+      ctx.shadowOffsetY = 8 * U;
+      rr(-w / 2, -h / 2, w, h, 9 * U);
+      ctx.fillStyle = '#141A24';
+      ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+      // glitch bars
+      ctx.save();
+      rr(-w / 2, -h / 2, w, h, 9 * U); ctx.clip();
+      for (var i = 0; i < 5; i++) {
+        var by = -h / 2 + ((t * 90 + i * 37 + e.jitter * 3) % h);
+        ctx.fillStyle = i % 2 ? 'rgba(241,94,95,.55)' : 'rgba(255,255,255,.14)';
+        ctx.fillRect(-w / 2, by, w, (i % 3 === 0 ? 3 : 1.6) * U);
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#F15E5F';
+      ctx.lineWidth = 2 * U;
+      rr(-w / 2, -h / 2, w, h, 9 * U);
+      ctx.stroke();
+
+      ctx.fillStyle = '#F89798';
+      ctx.font = '800 ' + (20 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('AI', 0, -14 * U);
+      ctx.fillStyle = '#F15E5F';
+      ctx.fillText('SLOP', 0, 8 * U);
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      ctx.font = '700 ' + (7.5 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.fillText('FLICK TO REJECT', 0, h / 2 - 13 * U);
+      ctx.strokeStyle = 'rgba(241,94,95,.5)';
+      ctx.lineWidth = 1.6 * U;
+      ctx.beginPath();
+      ctx.moveTo(-w / 2 + 10 * U, h / 2 - 24 * U); ctx.lineTo(w / 2 - 10 * U, h / 2 - 24 * U);
+      ctx.stroke();
+    } else if (e.type === 'pool') {
+      ctx.shadowColor = 'rgba(247,183,51,.65)';
+      ctx.shadowBlur = 22 * U;
+      ctx.shadowOffsetY = 9 * U;
+      rr(-w / 2, -h / 2, w, h, 9 * U);
+      var pg = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      pg.addColorStop(0, '#FFE9AE'); pg.addColorStop(0.5, '#F7B733'); pg.addColorStop(1, '#E39A12');
+      ctx.fillStyle = pg; ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+      ctx.strokeStyle = 'rgba(120,74,0,.55)';
+      ctx.lineWidth = 2 * U;
+      rr(-w / 2, -h / 2, w, h, 9 * U); ctx.stroke();
+
+      // sparkle
+      ctx.save();
+      ctx.translate(w * 0.28, -h * 0.3);
+      var sp = 1 + 0.25 * Math.sin(t * 6 + e.jitter);
+      ctx.scale(sp, sp);
+      ctx.fillStyle = '#fff8e0';
+      ctx.beginPath();
+      for (var k = 0; k < 4; k++) {
+        var ang = k * Math.PI / 2;
+        ctx.lineTo(Math.cos(ang) * 7 * U, Math.sin(ang) * 7 * U);
+        ctx.lineTo(Math.cos(ang + Math.PI / 4) * 2.6 * U, Math.sin(ang + Math.PI / 4) * 2.6 * U);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#5B3A00';
+      ctx.font = '800 ' + (15 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('OPEN', 0, -12 * U);
+      ctx.fillText('POOL', 0, 6 * U);
+      ctx.font = '700 ' + (8 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.fillStyle = 'rgba(91,58,0,.85)';
+      ctx.fillText('+5s · TAP', 0, h / 2 - 13 * U);
+    } else {
+      // bounty proof card
+      ctx.shadowColor = 'rgba(12,26,36,.28)';
+      ctx.shadowBlur = 14 * U;
+      ctx.shadowOffsetY = 7 * U;
+      rr(-w / 2, -h / 2, w, h, 8 * U);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+      // photo
+      var pw = w - 10 * U, ph = h * 0.6;
+      ctx.save();
+      rr(-pw / 2, -h / 2 + 5 * U, pw, ph, 5 * U);
+      ctx.clip();
+      var fg = ctx.createLinearGradient(0, -h / 2, 0, -h / 2 + ph);
+      fg.addColorStop(0, e.scene[0]);
+      fg.addColorStop(0.62, e.scene[1]);
+      fg.addColorStop(1, e.scene[1]);
+      ctx.fillStyle = fg;
+      ctx.fillRect(-pw / 2, -h / 2 + 5 * U, pw, ph);
+      // sun
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.beginPath();
+      ctx.arc(pw * 0.22, -h / 2 + ph * 0.24, 5.4 * U, 0, Math.PI * 2);
+      ctx.fill();
+      // hills
+      ctx.fillStyle = e.scene[2];
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.moveTo(-pw / 2, -h / 2 + 5 * U + ph);
+      ctx.lineTo(-pw / 2, -h / 2 + 5 * U + ph * 0.62);
+      ctx.lineTo(-pw * 0.16, -h / 2 + 5 * U + ph * 0.34);
+      ctx.lineTo(pw * 0.12, -h / 2 + 5 * U + ph * 0.7);
+      ctx.lineTo(pw * 0.42, -h / 2 + 5 * U + ph * 0.42);
+      ctx.lineTo(pw / 2, -h / 2 + 5 * U + ph * 0.78);
+      ctx.lineTo(pw / 2, -h / 2 + 5 * U + ph);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      // green ring
+      ctx.strokeStyle = '#22C55E';
+      ctx.lineWidth = 2.4 * U;
+      rr(-w / 2, -h / 2, w, h, 8 * U);
+      ctx.stroke();
+
+      // proof pill
+      ctx.fillStyle = '#22C55E';
+      rr(-w / 2 + 4 * U, -h / 2 + 4 * U, 30 * U, 11 * U, 6 * U);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 ' + (6.6 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('PROOF', -w / 2 + 8 * U, -h / 2 + 10 * U);
+
+      // value line
+      ctx.fillStyle = '#0C1A24';
+      ctx.font = '800 ' + (13 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ethLabel(e.value), 0, h / 2 - 24 * U);
+      ctx.fillStyle = '#D8393A';
+      ctx.font = '700 ' + (7.5 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.fillText('TAP TO SNAP', 0, h / 2 - 11 * U);
+    }
+    ctx.restore();
+  }
+
+  function ethLabel(v) {
+    return (v * 0.0001).toFixed(4) + ' ETH';
+  }
+
+  function drawCrosshair() {
+    if (!keys.aim || state.phase !== 'playing') return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(216,57,58,.9)';
+    ctx.lineWidth = 2 * U;
+    var r = 13 * U;
+    ctx.beginPath();
+    ctx.arc(keys.x, keys.y, r, 0, Math.PI * 2);
+    ctx.moveTo(keys.x - r * 1.7, keys.y); ctx.lineTo(keys.x - r * 0.5, keys.y);
+    ctx.moveTo(keys.x + r * 0.5, keys.y); ctx.lineTo(keys.x + r * 1.7, keys.y);
+    ctx.moveTo(keys.x, keys.y - r * 1.7); ctx.lineTo(keys.x, keys.y - r * 0.5);
+    ctx.moveTo(keys.x, keys.y + r * 0.5); ctx.lineTo(keys.x, keys.y + r * 1.7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------------ update */
+  function updateEntities(dt) {
+    for (var i = ents.length - 1; i >= 0; i--) {
+      var e = ents[i];
+      e.scale = lerp(e.scale === undefined ? 0 : e.scale, 1, Math.min(1, dt * 16));
+      if (e.state === 'live') {
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        e.rot += e.rotV * dt;
+        if (e.x < cardW() * 0.5) { e.x = cardW() * 0.5; e.vx = Math.abs(e.vx); }
+        if (e.x > W - cardW() * 0.5) { e.x = W - cardW() * 0.5; e.vx = -Math.abs(e.vx); }
+        if (e.y > H + cardH() * 0.7 + 8) {
+          if (e.type === 'bounty') missBounty(e);
+          else if (e.type === 'slop') slopEscaped(e);
+          e.state = 'gone'; e.alpha = 0;
+        }
+      } else if (e.state === 'flung') {
+        e.x += e.vx * dt; e.y += e.vy * dt;
+        e.vy += 900 * U * dt;
+        e.rot += e.rotV * dt;
+        if (e.x < -200 || e.x > W + 200 || e.y > H + 260) { e.state = 'gone'; e.alpha = 0; }
+      } else if (e.state === 'gone') {
+        e.popScale = (e.popScale || 1) * (1 + dt * 8);
+        e.alpha -= dt * 5;
+        if (e.alpha <= 0) { ents.splice(i, 1); continue; }
+      }
+    }
+  }
+
+  function updateFx(dt) {
+    for (var i = pops.length - 1; i >= 0; i--) {
+      var p = pops[i];
+      p.t += dt; p.y -= 46 * dt * U;
+      if (p.t > p.life) pops.splice(i, 1);
+    }
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var q = parts[j];
+      q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 760 * U * dt;
+      if (q.t > q.life) parts.splice(j, 1);
+    }
+    for (var k = rings.length - 1; k >= 0; k--) {
+      var r = rings[k]; r.t += dt;
+      if (r.t > r.life) rings.splice(k, 1);
+    }
+    state.shake *= Math.pow(0.001, dt);
+    state.flash = Math.max(0, state.flash - dt * 5);
+  }
+
+  function autoPilot(dt) {
+    // attract/demo mode used by /?auto=1 and the preview page
+    for (var i = 0; i < ents.length; i++) {
+      var e = ents[i];
+      if (e.state !== 'live') continue;
+      var inBand = e.y > H * 0.22 && e.y < H * 0.78;
+      if (!inBand) continue;
+      if (e.type === 'bounty' || e.type === 'pool') {
+        if (Math.random() < dt * 5.5) snap(e);
+      } else if (Math.random() < dt * 4.2) {
+        flingSlop(e, rand(-1, 1) * 900, -520);
+      }
+    }
+  }
+
+  function update(dt, t) {
+    cloudT = t;
+    if (state.phase === 'playing') {
+      state.elapsed += dt;
+      state.time -= dt;
+      if (state.elapsed > state.nextSurge) {
+        state.surgeUntil = state.elapsed + 4.2;
+        state.nextSurge = state.elapsed + rand(17, 22);
+        showBanner('SLOP SURGE');
+      }
+      var tl = Math.max(0, state.time);
+      elTime.style.width = (clamp(tl / DURATION, 0, 1) * 100).toFixed(2) + '%';
+      elTime.classList.toggle('low', tl <= 10);
+      if (tl <= 5.2 && Math.ceil(tl) !== state.lastTickAt) {
+        state.lastTickAt = Math.ceil(tl);
+        Sound.tick();
+      }
+      navbar();
+      maybeSpawn(dt);
+      if (AUTO) autoPilot(dt);
+      if (state.time <= 0) gameOver('Time! Roll developed');
+    }
+    updateEntities(dt);
+    updateFx(dt);
+  }
+  function navbar() { /* keep HUD in sync cheaply */ }
+
+  /* ------------------------------------------------------------------ render */
+  function render(t) {
+    ctx.save();
+    var sh = state.shake;
+    if (sh > 0.4 && !REDUCED) {
+      ctx.translate(rand(-sh, sh) * 0.5, rand(-sh, sh) * 0.5);
+    }
+    drawBackground(t);
+
+    if (state.phase === 'menu') {
+      drawAmbient(t);
+    }
+    drawViewfinder(t);
+
+    var i;
+    for (i = 0; i < ents.length; i++) drawCard(ents[i], t);
+
+    // particles
+    for (i = 0; i < parts.length; i++) {
+      var q = parts[i];
+      var a = 1 - q.t / q.life;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = q.color;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.5 + a * 0.6), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // rings
+    for (i = 0; i < rings.length; i++) {
+      var r = rings[i];
+      var k = r.t / r.life;
+      ctx.globalAlpha = (1 - k) * 0.85;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 3 * U * (1 - k);
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r + k * 90 * U, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // floating score
+    for (i = 0; i < pops.length; i++) {
+      var p = pops[i];
+      var f = p.t / p.life;
+      ctx.globalAlpha = Math.max(0, 1 - f * f);
+      ctx.textAlign = 'center';
+      ctx.font = '800 ' + (p.size * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      ctx.lineWidth = 3 * U;
+      ctx.strokeText(p.text, p.x, p.y);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+
+    drawCrosshair();
+
+    // shutter flash
+    if (state.flash > 0.02) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (state.flash * 0.55) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
+  function drawAmbient(t) {
+    if (amb.length === 0) {
+      for (var i = 0; i < 7; i++) {
+        amb.push({
+          x: rand(0.1, 0.9), y: rand(0.1, 0.9),
+          rot: rand(-0.3, 0.3), sp: rand(0.4, 1.1),
+          type: i === 2 ? 'pool' : (i % 3 === 1 ? 'slop' : 'bounty'),
+          scene: SCENES[(Math.random() * SCENES.length) | 0],
+          value: pick(CFG.values), jitter: rand(0, 100), scale: 1, alpha: 0.5, state: 'live'
+        });
+      }
+    }
+    var w = cardW(), h = cardH();
+    for (var k = 0; k < amb.length; k++) {
+      var a = amb[k];
+      var e = {
+        x: a.x * W + Math.sin(t * a.sp * 0.6 + k) * 12 * U,
+        y: a.y * H + Math.cos(t * a.sp * 0.5 + k * 2) * 16 * U,
+        rot: a.rot + Math.sin(t * a.sp * 0.4 + k) * 0.08,
+        type: a.type, scene: a.scene, value: a.value, jitter: a.jitter,
+        scale: 0.82, alpha: 0.55, state: 'live'
+      };
+      drawCard(e, t);
+    }
+  }
+
+  /* ------------------------------------------------------------------ frame */
+  function frame(now) {
+    var dt = Math.min(0.05, (now - lastT) / 1000 || 0.016);
+    lastT = now;
+    if (state.phase !== 'paused') update(dt, now / 1000);
+    render(now / 1000);
+    requestAnimationFrame(frame);
+  }
+
+  /* ------------------------------------------------------------------ boot */
+  resize();
+  hudRep(); hudScore();
+  $('#bestMenu').textContent = String(best);
+  $('#bestOver').textContent = String(best);
+  if (localStorage.getItem('poidh1584.sound') === '0') { $('#soundBtn').style.opacity = '.45'; }
+
+  window.POIDH = {
+    start: startGame,
+    pause: pauseGame,
+    state: function () { return state; },
+    entities: function () { return ents; }
+  };
+
+  requestAnimationFrame(function (t) { lastT = t; requestAnimationFrame(frame); });
+
+  if (AUTO) {
+    setTimeout(function () { startGame(); }, 350);
+  }
+})();
+</script>
+</body>
+</html>
