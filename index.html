@@ -1215,15 +1215,16 @@
   }
 
   function autoPilot(dt) {
-    // attract/demo mode used by /?auto=1 and the preview page
+    // attract/demo mode used by /?auto=1 and the preview page: a competent
+    // but not perfect player, so cards stay visible on screen for previews
     for (var i = 0; i < ents.length; i++) {
       var e = ents[i];
       if (e.state !== 'live') continue;
-      var inBand = e.y > H * 0.22 && e.y < H * 0.78;
+      var inBand = e.y > H * 0.34 && e.y < H * 0.86;
       if (!inBand) continue;
       if (e.type === 'bounty' || e.type === 'pool') {
-        if (Math.random() < dt * 5.5) snap(e);
-      } else if (Math.random() < dt * 4.2) {
+        if (Math.random() < dt * 2.6) snap(e);
+      } else if (Math.random() < dt * 3.4) {
         flingSlop(e, rand(-1, 1) * 900, -520);
       }
     }
