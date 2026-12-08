@@ -21,11 +21,11 @@ Built for [poidh bounty #1584 — "Make the best poidh mobile game 🕹️"](htt
 | Card | What it is | What you do |
 | --- | --- | --- |
 | White card, green **PROOF** ring, `0.0040 ETH` | A real poidh bounty claim | **Tap** to snap it — points × your combo multiplier |
-| Dark card, red **AI SLOP** glitch | A fake / AI-slop claim | **Swipe** it away (any direction) for points. Tap it and you lose points; let it reach the bottom and it gets "accepted" — you lose one of four reputation votes |
+| Dark card, red **AI SLOP** glitch | A fake / AI-slop claim | **Swipe** it away (any direction) for points. Tap it and you lose points; let it reach the bottom and it gets "accepted" — you lose one of five reputation votes |
 | Golden **OPEN POOL** card | The pooled bounty | **Tap** for +5 seconds, 150 points and a combo push |
 
 * Combo: every 4 successful actions raises your multiplier, up to **x8**. Missing a bounty resets it.
-* Reputation: 4 votes. Four slop claims slipping through ends the run.
+* Reputation: 5 votes. Five slop claims slipping through ends the run.
 * **SLOP SURGE** events double the spawn rate and flood the screen with slop — swipe fast.
 * BEST score is saved locally (`localStorage`).
 

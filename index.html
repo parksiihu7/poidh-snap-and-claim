@@ -436,7 +436,7 @@
 
   var state = {
     phase: 'menu',           // menu | playing | paused | over
-    score: 0, streak: 0, bestCombo: 1, rep: 4,
+    score: 0, streak: 0, bestCombo: 1, rep: 5,
     time: DURATION, elapsed: 0,
     snapped: 0, flings: 0, slopsMissed: 0,
     surgeUntil: 0, nextSurge: 22,
@@ -464,7 +464,7 @@
 
   function hudRep() {
     var out = '';
-    for (var i = 0; i < 4; i++) out += '<span class="heart' + (i < state.rep ? '' : ' gone') + '"></span>';
+    for (var i = 0; i < 5; i++) out += '<span class="heart' + (i < state.rep ? '' : ' gone') + '"></span>';
     elRep.innerHTML = out;
   }
   function hudScore() {
@@ -551,7 +551,8 @@
     } else if (surge) {
       type = r < 0.34 ? 'bounty' : 'slop';
     } else {
-      type = r < 0.62 ? 'bounty' : 'slop';
+      var slopChance = lerp(0.28, 0.46, clamp(state.elapsed / DURATION, 0, 1));
+      type = r >= slopChance ? 'bounty' : 'slop';
     }
     var wasSlop = type === 'slop' && !state.slopSeen;
     spawn(type);
@@ -764,7 +765,7 @@
   function startGame() {
     Sound.unlock();
     state.phase = 'playing';
-    state.score = 0; state.streak = 0; state.bestCombo = 1; state.rep = 4;
+    state.score = 0; state.streak = 0; state.bestCombo = 1; state.rep = 5;
     state.slopSeen = false;
     state.time = DURATION; state.elapsed = 0;
     state.snapped = 0; state.flings = 0; state.slopsMissed = 0;
