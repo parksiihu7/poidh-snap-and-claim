@@ -320,7 +320,8 @@
   });
 
   var params = new URLSearchParams(location.search);
-  var AUTO = params.get('auto') === '1';
+  var AUTO = params.get('auto') === '1';        // start a round on load
+  var AUTOPLAY = AUTO && params.get('ai') !== '0';  // demo pilot plays it for you
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ----------------------------------------------------------------- audio */
@@ -1249,10 +1250,10 @@
       }
       navbar();
       maybeSpawn(dt);
-      if (AUTO) autoPilot(dt);
+      if (AUTOPLAY) autoPilot(dt);
       if (state.time <= 0) gameOver('Time! Roll developed');
     }
-    if (state.phase === 'playing' && state.tutorial && AUTO) autoPilot(dt);
+    if (state.phase === 'playing' && state.tutorial && AUTOPLAY) autoPilot(dt);
     updateEntities(dt);
     updateFx(dt);
   }
