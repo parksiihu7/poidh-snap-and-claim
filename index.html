@@ -436,7 +436,7 @@
 
   var state = {
     phase: 'menu',           // menu | playing | paused | over
-    score: 0, streak: 0, bestCombo: 1, rep: 3,
+    score: 0, streak: 0, bestCombo: 1, rep: 4,
     time: DURATION, elapsed: 0,
     snapped: 0, flings: 0, slopsMissed: 0,
     surgeUntil: 0, nextSurge: 22,
@@ -464,7 +464,7 @@
 
   function hudRep() {
     var out = '';
-    for (var i = 0; i < 3; i++) out += '<span class="heart' + (i < state.rep ? '' : ' gone') + '"></span>';
+    for (var i = 0; i < 4; i++) out += '<span class="heart' + (i < state.rep ? '' : ' gone') + '"></span>';
     elRep.innerHTML = out;
   }
   function hudScore() {
@@ -543,17 +543,19 @@
     var surge = state.surgeUntil > state.elapsed;
     var r = Math.random();
     var type;
-    if (state.elapsed < 2.6) {
+    if (state.elapsed < 4.5) {
       type = 'bounty';
     } else if (r < 0.055 && state.elapsed > poolCooldown) {
       type = 'pool';
       poolCooldown = state.elapsed + rand(9, 15);
     } else if (surge) {
-      type = r < 0.32 ? 'bounty' : 'slop';
+      type = r < 0.34 ? 'bounty' : 'slop';
     } else {
-      type = r < 0.55 ? 'bounty' : 'slop';
+      type = r < 0.62 ? 'bounty' : 'slop';
     }
+    var wasSlop = type === 'slop' && !state.slopSeen;
     spawn(type);
+    if (wasSlop) { state.slopSeen = true; showBanner('SWIPE THE SLOP'); }
   }
 
   /* ------------------------------------------------------------------ actions */
@@ -761,7 +763,8 @@
   function startGame() {
     Sound.unlock();
     state.phase = 'playing';
-    state.score = 0; state.streak = 0; state.bestCombo = 1; state.rep = 3;
+    state.score = 0; state.streak = 0; state.bestCombo = 1; state.rep = 4;
+    state.slopSeen = false;
     state.time = DURATION; state.elapsed = 0;
     state.snapped = 0; state.flings = 0; state.slopsMissed = 0;
     state.surgeUntil = 0; state.nextSurge = 20; state.lastTickAt = 99;
