@@ -530,6 +530,7 @@
 
   function maybeSpawn(dt) {
     if (state.phase !== 'playing') return;
+    if (state.tutorial) return;
     var diff = clamp(state.elapsed / DURATION, 0, 1);
     var interval = lerp(CFG.spawnStart, CFG.spawnEnd, diff);
     if (state.surgeUntil > state.elapsed) interval *= 0.52;
@@ -573,6 +574,7 @@
 
   function snap(e) {
     if (e.state !== 'live') return;
+    var wasTutorial = e.tutorial;
     var mult = comboMult();
     var pts = Math.round(e.value * mult);
     e.state = 'gone';
@@ -600,6 +602,7 @@
       setTimeout(function () { elChip.classList.remove('pop'); }, 140);
     }
     hudScore();
+    if (wasTutorial) beginRound();
   }
 
   function flingSlop(e, vx, vy) {
@@ -777,8 +780,22 @@
     over.classList.add('hidden');
     paused.classList.add('hidden');
     hudRep(); hudScore();
-    showBanner('SNAP THE BOUNTY');
+    state.tutorial = true;
+    var tut = spawn('bounty');
+    tut.x = W / 2; tut.y = H * 0.44;
+    tut.vx = 0; tut.vy = 0; tut.rot = 0; tut.rotV = 0;
+    tut.value = 40; tut.tutorial = true; tut.bornFlat = true;
+    elTime.style.width = '100%';
+    showBanner('TAP THE PROOF');
     lastT = performance.now();
+  }
+
+  function beginRound() {
+    if (!state.tutorial) return;
+    state.tutorial = false;
+    state.elapsed = 0;
+    spawnAcc = 0;
+    showBanner('SNAP THE BOUNTY');
   }
   function pauseGame() {
     if (state.phase !== 'playing') return;
@@ -1109,6 +1126,18 @@
       ctx.font = '700 ' + (7.5 * U).toFixed(0) + 'px ui-monospace, monospace';
       ctx.fillText('TAP TO SNAP', 0, h / 2 - 11 * U);
     }
+    if (e.tutorial) {
+      var pulse = 1 + 0.05 * Math.sin(t * 4.5);
+      ctx.strokeStyle = 'rgba(216,57,58,' + (0.45 + 0.35 * Math.sin(t * 4.5)) + ')';
+      ctx.lineWidth = 3 * U;
+      ctx.beginPath();
+      ctx.arc(0, 0, w * 0.66 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#0C1A24';
+      ctx.font = '800 ' + (11 * U).toFixed(0) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('TAP IT', 0, h * 0.6);
+    }
     ctx.restore();
   }
 
@@ -1137,6 +1166,7 @@
     for (var i = ents.length - 1; i >= 0; i--) {
       var e = ents[i];
       e.scale = lerp(e.scale === undefined ? 0 : e.scale, 1, Math.min(1, dt * 16));
+      if (e.tutorial) { continue; }
       if (e.state === 'live') {
         e.x += e.vx * dt;
         e.y += e.vy * dt;
@@ -1200,7 +1230,7 @@
 
   function update(dt, t) {
     cloudT = t;
-    if (state.phase === 'playing') {
+    if (state.phase === 'playing' && !state.tutorial) {
       state.elapsed += dt;
       state.time -= dt;
       if (state.elapsed > state.nextSurge) {
@@ -1220,6 +1250,7 @@
       if (AUTO) autoPilot(dt);
       if (state.time <= 0) gameOver('Time! Roll developed');
     }
+    if (state.phase === 'playing' && state.tutorial && AUTO) autoPilot(dt);
     updateEntities(dt);
     updateFx(dt);
   }
